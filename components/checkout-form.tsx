@@ -87,9 +87,9 @@ export function CheckoutForm() {
       }
       const params = new URLSearchParams({
         inquiryId: result.inquiryId,
-        customer: fields.fullName,
+        customer: fields.fullName.trim(),
         items: items.map((item) => `${item.productName} (${item.variant}) — ${item.quantity} ${item.unit}`).join("|"),
-        emailStatus: result.emailDelivered === false ? "delayed" : "sent",
+        emailStatus: result.emailDelivered === true ? "sent" : "delayed",
       });
       router.replace(`/order-confirmation?${params.toString()}`);
     } catch (caught) {
