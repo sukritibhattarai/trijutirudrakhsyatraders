@@ -14,7 +14,7 @@ export function SiteFooter({ phone, email }: { phone?: string; email?: string })
             <BrandLogo height={52} />
             <div><strong className="block">Trijuti Rudrakshya Traders</strong><span className="text-xs uppercase tracking-[.15em] text-slate-400">Pvt. Ltd.</span></div>
           </div>
-          <p className="max-w-md leading-7 text-slate-300">Cement, TMT steel, pipes, sheets, wire and other construction materials for residential and commercial requirements in Nepal.</p>
+          <p className="max-w-md leading-7 text-slate-300">Request Gajraj Cement quotations for residential and commercial projects in Nepal.</p>
         </div>
         <div>
           <h3 className="mb-4 font-bold">Quick links</h3>

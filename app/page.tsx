@@ -31,7 +31,7 @@ export default function Page() {
   const catalogSchema = {
     "@context": "https://schema.org",
     "@type": "ItemList",
-    name: "Construction materials available for quotation",
+    name: "Gajraj Cement available for quotation",
     itemListElement: products.map((product, index) => ({
       "@type": "ListItem",
       position: index + 1,

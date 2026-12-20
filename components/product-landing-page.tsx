@@ -22,7 +22,6 @@ import {
   Truck,
 } from "lucide-react";
 import type { Product } from "@/lib/products";
-import { products } from "@/lib/products";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
 
@@ -42,11 +41,7 @@ export function ProductLandingPage({
   const [quantity, setQuantity] = useState(1);
   const [unit, setUnit] = useState(product.defaultUnit);
   const accentStyle = { "--product-accent": product.accent } as CSSProperties;
-  const relatedProducts = products.filter((item) => item.id !== product.id && item.category === product.category);
-  const otherProducts = [
-    ...relatedProducts,
-    ...products.filter((item) => item.id !== product.id && item.category !== product.category),
-  ].slice(0, 3);
+
   const whatsappHref = whatsapp ? `https://wa.me/${whatsapp.replace(/\D/g, "")}` : undefined;
   const phoneHref = phone ? `tel:${phone.replace(/[^+\d]/g, "")}` : undefined;
 
@@ -133,10 +128,6 @@ export function ProductLandingPage({
             <div><span className="eyebrow">About this material</span><h2 className="section-title mt-4">Know what you are requesting.</h2><p className="section-copy mt-5">{product.details}</p><h3 className="mt-9 text-sm font-black uppercase tracking-[.14em] text-[#0c2442]">Common project uses</h3><div className="mt-4 grid gap-4">{product.applications.map((application) => <div key={application} className="flex items-center gap-3 rounded-xl border border-slate-200 p-4"><span className="grid h-8 w-8 place-items-center rounded-full bg-[#f7f9fb]"><Check size={16} style={{ color: product.accent }} /></span><span className="font-bold text-[#263b57]">{application}</span></div>)}</div></div>
             <div className="rounded-3xl bg-[#0c2442] p-7 text-white sm:p-10"><span className="text-xs font-black uppercase tracking-[.15em] text-[#f59e0b]">What you can request</span><div className="mt-7 space-y-6">{product.highlights.map((highlight, index) => <div key={highlight} className="flex gap-4"><span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-white/10 font-black text-[#f8bd52]">0{index + 1}</span><div><strong className="block text-lg">{highlight}</strong><p className="mt-1 text-sm leading-6 text-slate-300">Include this detail in the quotation request for faster confirmation.</p></div></div>)}</div><div className="mt-8 border-t border-white/10 pt-7"><div className="flex items-start gap-3"><ShieldCheck className="mt-1 shrink-0 text-[#f59e0b]" /><p className="text-sm leading-6 text-slate-300">No payment is taken online. Verified advance-bank instructions are shared only after quotation confirmation.</p></div></div></div>
           </div>
-        </section>
-
-        <section className="bg-[#f7f9fb] py-24">
-          <div className="container-shell"><div className="flex flex-col justify-between gap-5 sm:flex-row sm:items-end"><div><span className="eyebrow">Explore more</span><h2 className="mt-4 text-3xl font-black tracking-tight text-[#0c2442] sm:text-4xl">Other available materials</h2></div><Link href="/#products" className="inline-flex items-center gap-2 text-sm font-extrabold text-[#dc7d04]">View all products <ArrowRight size={16} /></Link></div><div className="mt-9 grid gap-5 md:grid-cols-3">{otherProducts.map((item) => <Link key={item.id} href={`/products/${item.id}`} className="group overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition hover:-translate-y-1 hover:shadow-lg"><div className="relative aspect-[16/10] bg-slate-100"><Image src={item.image} alt={item.imageAlt} fill sizes="(max-width: 768px) 100vw, 33vw" className={item.imageFit === "contain" ? "object-contain p-4" : "object-cover"} /></div><div className="flex items-center justify-between p-5"><div><span className="text-[10px] font-black uppercase tracking-[.13em] text-slate-400">{item.category}</span><h3 className="mt-1 font-extrabold text-[#0c2442]">{item.name}</h3></div><span className="grid h-10 w-10 place-items-center rounded-full bg-[#0c2442] text-white"><ArrowRight size={16} /></span></div></Link>)}</div></div>
         </section>
 
         <section className="bg-[#f59e0b] py-16 text-[#07182d]"><div className="container-shell flex flex-col items-start justify-between gap-7 lg:flex-row lg:items-center"><div><p className="text-xs font-black uppercase tracking-[.16em]">Need {product.name}?</p><h2 className="mt-2 text-3xl font-black tracking-tight sm:text-4xl">Request the latest verified price today.</h2></div><a href="#request-price" className="btn-light focus-ring">Configure requirement <ArrowRight size={18} /></a></div></section>
