@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound, permanentRedirect } from "next/navigation";
 import { ProductLandingPage } from "@/components/product-landing-page";
 import { productById, products } from "@/lib/products";
+import { bagPriceLabel } from "@/lib/pricing";
 import { siteConfig } from "@/lib/site-config";
 
 type ProductPageProps = { params: Promise<{ slug: string }> };
@@ -17,18 +18,18 @@ export async function generateMetadata({ params }: ProductPageProps): Promise<Me
   const product = productById(slug);
   if (!product) return {};
   return {
-    title: `${product.name} Latest Price Inquiry in Nepal`,
-    description: `${product.tagline} Submit quantity and delivery location to Trijuti Rudrakshya Traders for a current quotation.`,
+    title: `${product.name} OPC 43 Grade | ${bagPriceLabel(product.bagPriceNpr)}`,
+    description: `Order ${product.name} OPC 43 Grade at ${bagPriceLabel(product.bagPriceNpr)}. Our Kathmandu office confirms delivery and stock.`,
     alternates: { canonical: `/products/${product.id}` },
     openGraph: {
-      title: `${product.name} | Request Latest Price`,
+      title: `${product.name} | ${bagPriceLabel(product.bagPriceNpr)}`,
       description: product.tagline,
       url: `/products/${product.id}`,
       images: [{ url: product.image }],
     },
     twitter: {
       card: "summary_large_image",
-      title: `${product.name} | Request Latest Price`,
+      title: `${product.name} | ${bagPriceLabel(product.bagPriceNpr)}`,
       description: product.tagline,
       images: [product.image],
     },
@@ -81,7 +82,6 @@ export default async function ProductPage({ params }: ProductPageProps) {
       <ProductLandingPage
         product={product}
         phone={process.env.NEXT_PUBLIC_PHONE_NUMBER}
-        whatsapp={process.env.NEXT_PUBLIC_WHATSAPP_NUMBER}
         email={siteConfig.email}
       />
     </>

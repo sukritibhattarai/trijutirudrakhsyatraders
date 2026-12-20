@@ -1,5 +1,6 @@
 import { google, sheets_v4 } from "googleapis";
 import type { OrderInput } from "@/lib/order-schema";
+import { bagSubtotal, formatNpr } from "@/lib/pricing";
 
 type InquiryRecord = {
   inquiryId: string;
@@ -245,6 +246,7 @@ export async function saveInquiryToSheet(record: InquiryRecord) {
 
   const itemSummary = record.input.items.map((item) => `${item.productName} — ${item.variant}`).join(" | ");
   const quantitySummary = record.input.items.map((item) => `${item.quantity} ${item.unit}`).join(" | ");
+  const subtotal = bagSubtotal(record.input.items);
 
   await sheets.spreadsheets.values.append({
     spreadsheetId,
@@ -263,7 +265,7 @@ export async function saveInquiryToSheet(record: InquiryRecord) {
         record.input.location,
         itemSummary,
         quantitySummary,
-        "Pending quotation",
+        subtotal === null ? "Pending quotation" : `${formatNpr(subtotal)} before VAT`,
         "Pending confirmation",
         "Advance bank transfer after quotation confirmation",
         "New Inquiry",

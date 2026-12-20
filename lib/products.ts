@@ -10,6 +10,7 @@ export type Product = {
   variants: string[];
   units: string[];
   defaultUnit: string;
+  bagPriceNpr: number;
   accent: string;
   tagline: string;
   highlights: string[];
@@ -38,6 +39,7 @@ export const products: Product[] = [
     variants: ["OPC 43 Grade"],
     units: ["Bags", "Metric tons"],
     defaultUnit: "Bags",
+    bagPriceNpr: 800,
     accent: "#c56a10",
     tagline: "Check current Gajraj OPC 43 Grade availability for your project.",
     highlights: ["OPC 43 Grade cement", "Small and bulk requirements"],

@@ -29,13 +29,16 @@ import {
 import { useMemo, useState } from "react";
 import type { InquiryItem, Product } from "@/lib/products";
 import { products, productById } from "@/lib/products";
+import { bagPriceLabel, formatNpr, bagSubtotal } from "@/lib/pricing";
 import { siteConfig } from "@/lib/site-config";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
 
+const featuredPrice = bagPriceLabel(products[0].bagPriceNpr);
+
 const faqs = [
   ["Which Gajraj Cement grade is listed?", "This page features Gajraj OPC 43 Grade, subject to current stock."],
-  ["How can I check the price?", "Submit a quotation request for the latest rate for your grade, quantity and delivery location."],
+  ["What is the price?", `The listed price is ${featuredPrice}. The office confirms the delivery charge for your location.`],
   ["Can I request bulk quantities?", "Yes. Enter your required quantity in bags or metric tons."],
   ["How can I make payment?", "After the quotation is confirmed, the company accepts advance payment through bank transfer. Only use instructions sent by an authorized company representative."],
 ];
@@ -56,6 +59,7 @@ export function HomePage({ phone, whatsapp, email }: { phone?: string; whatsapp?
   const [selectionMessage, setSelectionMessage] = useState("");
 
   const totalQuantity = useMemo(() => items.reduce((sum, item) => sum + item.quantity, 0), [items]);
+  const subtotal = bagSubtotal(items);
 
   function addProduct(product: Product) {
     setItems((current) => {
@@ -97,7 +101,7 @@ export function HomePage({ phone, whatsapp, email }: { phone?: string; whatsapp?
             <div className="z-10 max-w-2xl">
               <span className="eyebrow !text-[#f59e0b]">Construction supply partner</span>
               <h1 className="mt-6 text-[clamp(2.7rem,6.3vw,5.4rem)] font-black leading-[.96] tracking-[-.055em]">Gajraj Cement for your project.</h1>
-              <p className="mt-6 max-w-xl text-lg leading-8 text-slate-300">Request a current quotation for Gajraj OPC 43 Grade based on your quantity and delivery location.</p>
+              <p className="mt-6 max-w-xl text-lg leading-8 text-slate-300">Gajraj OPC 43 Grade · {featuredPrice}.</p>
               <div className="mt-8 flex flex-col gap-3 sm:flex-row">
                 <a href="#products" className="btn-primary focus-ring">Get a free quotation <ArrowRight size={18} /></a>
                 {whatsappHref ? <a href={whatsappHref} target="_blank" rel="noreferrer" className="btn-light focus-ring">WhatsApp us</a> : <a href={`mailto:${email}`} className="btn-light focus-ring"><Mail size={17} />Email sales</a>}
@@ -145,7 +149,7 @@ export function HomePage({ phone, whatsapp, email }: { phone?: string; whatsapp?
           <div className="container-shell">
             <div className="grid gap-8 lg:grid-cols-[.8fr_1.2fr] lg:items-end">
               <div><span className="eyebrow">Product</span><h2 className="section-title mt-4">Gajraj Cement</h2></div>
-              <div className="lg:pl-16"><p className="section-copy">Add Gajraj Cement to your inquiry and enter your quantity. Our sales team confirms the current rate, stock and delivery charge.</p></div>
+              <div className="lg:pl-16"><p className="section-copy">Add Gajraj Cement to your inquiry and enter your quantity. Our sales team confirms stock and delivery charges.</p></div>
             </div>
             <div className="mt-12 grid max-w-xl gap-5">
               {products.map((product) => (
@@ -159,7 +163,7 @@ export function HomePage({ phone, whatsapp, email }: { phone?: string; whatsapp?
                     <p className="mt-2 min-h-12 text-sm leading-6 text-slate-500">{product.description}</p>
                     <Link href={`/products/${product.id}`} className="mt-3 inline-flex items-center gap-1 text-xs font-extrabold uppercase tracking-[.1em] text-[#17385f] hover:text-[#dc7d04]">View product page <ArrowRight size={14} /></Link>
                     <div className="mt-5 flex items-center justify-between border-t border-slate-100 pt-5">
-                      <div><span className="block text-[10px] font-bold uppercase tracking-[.12em] text-slate-400">Current rate</span><strong className="text-[#dc7d04]">Request latest price</strong></div>
+                      <div><span className="block text-[10px] font-bold uppercase tracking-[.12em] text-slate-400">Current rate</span><strong className="text-[#dc7d04]">{bagPriceLabel(product.bagPriceNpr)}</strong></div>
                       <button onClick={() => addProduct(product)} className="focus-ring grid h-11 w-11 place-items-center rounded-full bg-[#0c2442] text-white transition hover:bg-[#17385f]" aria-label={`Add ${product.name} to quotation`}><Plus size={19} /></button>
                     </div>
                   </div>
@@ -190,7 +194,7 @@ export function HomePage({ phone, whatsapp, email }: { phone?: string; whatsapp?
                       <div key={item.productId} className="py-5">
                         <div className="flex items-start gap-3">
                           <div className="relative h-16 w-16 shrink-0 overflow-hidden rounded-xl bg-white"><Image src={product.image} alt="" fill sizes="64px" className={product.imageFit === "contain" ? "object-contain p-1" : "object-cover"} /></div>
-                          <div className="min-w-0 flex-1"><strong className="block truncate">{item.productName}</strong><span className="text-xs font-bold uppercase tracking-[.12em] text-[#dc7d04]">Price on request</span></div>
+                          <div className="min-w-0 flex-1"><strong className="block truncate">{item.productName}</strong><span className="text-xs font-bold uppercase tracking-[.12em] text-[#dc7d04]">{item.unit === "Bags" ? featuredPrice : "Bulk quotation"}</span></div>
                           <button onClick={() => setItems((current) => current.filter((_, itemIndex) => itemIndex !== index))} className="focus-ring rounded-lg p-2 text-slate-400 hover:bg-white hover:text-red-600" aria-label={`Remove ${item.productName}`}><Trash2 size={17} /></button>
                         </div>
                         <div className="mt-4 grid gap-3 sm:grid-cols-[1fr_110px_130px]">
@@ -205,6 +209,7 @@ export function HomePage({ phone, whatsapp, email }: { phone?: string; whatsapp?
               ) : (
                 <div className="grid min-h-52 place-items-center py-10 text-center"><div><PackageCheck className="mx-auto text-slate-300" size={42} /><p className="mt-4 font-bold text-slate-500">Add Gajraj Cement to your inquiry</p><a href="#products" className="mt-3 inline-flex items-center gap-1 text-sm font-bold text-[#dc7d04]">View cement <ChevronRight size={15} /></a></div></div>
               )}
+              {subtotal !== null ? <p className="mt-4 text-sm font-bold text-[#0c2442]">Bag subtotal before VAT · {formatNpr(subtotal)}</p> : null}
               <button onClick={continueToCheckout} disabled={!items.length} className="btn-primary focus-ring mt-4 w-full">Continue to request form <ArrowRight size={18} /></button>
               {selectionMessage ? <p role="status" className="mt-3 text-center text-sm font-semibold text-[#17385f]">{selectionMessage}</p> : null}
             </div>
@@ -248,7 +253,7 @@ export function HomePage({ phone, whatsapp, email }: { phone?: string; whatsapp?
         </section>
 
         <section className="bg-[#f59e0b] py-16 text-[#07182d]">
-          <div className="container-shell flex flex-col items-start justify-between gap-7 lg:flex-row lg:items-center"><div><p className="text-xs font-black uppercase tracking-[.16em]">Ready to plan your supply?</p><h2 className="mt-2 text-3xl font-black tracking-tight sm:text-4xl">Get a current quotation for Gajraj Cement.</h2></div><div className="flex flex-wrap gap-3"><a href="#quote-builder" className="btn-light focus-ring">Request latest price <ArrowRight size={18} /></a>{phoneHref ? <a href={phoneHref} className="btn-secondary focus-ring !border-[#07182d]/20 !bg-transparent"><Phone size={17} />Call now</a> : null}</div></div>
+          <div className="container-shell flex flex-col items-start justify-between gap-7 lg:flex-row lg:items-center"><div><p className="text-xs font-black uppercase tracking-[.16em]">Ready to plan your supply?</p><h2 className="mt-2 text-3xl font-black tracking-tight sm:text-4xl">Order Gajraj Cement for your project.</h2></div><div className="flex flex-wrap gap-3"><a href="#quote-builder" className="btn-light focus-ring">Start your order <ArrowRight size={18} /></a>{phoneHref ? <a href={phoneHref} className="btn-secondary focus-ring !border-[#07182d]/20 !bg-transparent"><Phone size={17} />Call now</a> : null}</div></div>
         </section>
       </main>
       <SiteFooter phone={phone} email={email} />

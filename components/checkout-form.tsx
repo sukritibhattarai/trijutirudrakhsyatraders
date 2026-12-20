@@ -7,6 +7,7 @@ import { ArrowLeft, ArrowRight, Check, ClipboardList, LoaderCircle, LockKeyhole,
 import { FormEvent, useEffect, useMemo, useState } from "react";
 import type { InquiryItem } from "@/lib/products";
 import { productById } from "@/lib/products";
+import { bagPriceLabel, bagSubtotal, formatNpr } from "@/lib/pricing";
 import { BrandLogo } from "@/components/brand-logo";
 
 type FormFields = {
@@ -27,14 +28,14 @@ function parseItems(value: string | null): InquiryItem[] {
     return parsed.filter((item): item is InquiryItem => {
       if (!item || typeof item !== "object") return false;
       const candidate = item as Partial<InquiryItem>;
+      const product = typeof candidate.productId === "string" ? productById(candidate.productId) : undefined;
       return Boolean(
-        candidate.productId &&
-        productById(candidate.productId) &&
+        product &&
         candidate.productName &&
-        candidate.variant &&
-        candidate.unit &&
+        typeof candidate.variant === "string" && product.variants.includes(candidate.variant) &&
+        typeof candidate.unit === "string" && product.units.includes(candidate.unit) &&
         typeof candidate.quantity === "number" &&
-        candidate.quantity > 0,
+        candidate.quantity > 0 && candidate.quantity <= 1_000_000,
       );
     }).slice(0, 20);
   } catch {
@@ -46,6 +47,7 @@ export function CheckoutForm() {
   const searchParams = useSearchParams();
   const router = useRouter();
   const items = useMemo(() => parseItems(searchParams.get("items")), [searchParams]);
+  const subtotal = bagSubtotal(items);
   const [requestToken, setRequestToken] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
@@ -101,7 +103,7 @@ export function CheckoutForm() {
       <div className="border-b border-slate-200 bg-white">
         <div className="container-shell flex h-[74px] items-center justify-between">
           <Link href="/" className="focus-ring flex items-center gap-3 rounded-lg"><BrandLogo height={42} priority /><span className="hidden text-sm font-extrabold text-[#0c2442] sm:block">Trijuti Rudrakshya Traders</span></Link>
-          <Link href="/" className="focus-ring flex items-center gap-2 rounded-lg text-sm font-bold text-slate-600 hover:text-[#0c2442]"><ArrowLeft size={16} />Back to products</Link>
+          <Link href="/products/gajraj-cement#request-price" className="focus-ring flex items-center gap-2 rounded-lg text-sm font-bold text-slate-600 hover:text-[#0c2442]"><ArrowLeft size={16} />Back to Gajraj Cement</Link>
         </div>
       </div>
 
@@ -118,7 +120,7 @@ export function CheckoutForm() {
             </li>
           ))}
         </ol>
-        <div className="mb-10 max-w-2xl"><span className="eyebrow">Quotation request</span><h1 className="mt-4 text-4xl font-black tracking-[-.045em] text-[#0c2442] sm:text-5xl">Tell us where your project is.</h1><p className="mt-4 leading-7 text-slate-500">Your information goes to the sales team for current pricing, stock and delivery confirmation. No payment is collected on this page.</p></div>
+        <div className="mb-10 max-w-2xl"><span className="eyebrow">Quotation request</span><h1 className="mt-4 text-4xl font-black tracking-[-.045em] text-[#0c2442] sm:text-5xl">Tell us where your project is.</h1><p className="mt-4 leading-7 text-slate-500">The office uses these details to confirm stock, VAT, delivery and the final amount. No payment is collected on this page.</p></div>
 
         <div className="grid gap-8 lg:grid-cols-[1.1fr_.9fr] lg:items-start">
           <form onSubmit={submit} className="rounded-3xl border border-slate-200 bg-white p-5 shadow-[0_16px_50px_rgba(12,36,66,.08)] sm:p-8" noValidate>
@@ -134,18 +136,18 @@ export function CheckoutForm() {
             <label className="mt-6 flex cursor-pointer items-start gap-3 rounded-xl bg-[#f7f9fb] p-4 text-sm leading-6 text-slate-600"><input required type="checkbox" checked={fields.consent} onChange={(event) => setField("consent", event.target.checked)} className="mt-1 h-4 w-4 accent-[#dc7d04]" /><span>I agree that the sales team may contact me about this inquiry. I understand that prices, stock, delivery and advance-payment details are confirmed separately.</span></label>
 
             {error ? <div role="alert" className="mt-5 rounded-xl border border-red-200 bg-red-50 p-4 text-sm font-semibold leading-6 text-red-700">{error}</div> : null}
-            <button type="submit" disabled={submitting || !items.length} className="btn-primary focus-ring mt-6 w-full">{submitting ? <><LoaderCircle className="animate-spin" size={19} />Submitting inquiry…</> : <>Submit quotation request <ArrowRight size={18} /></>}</button>
+            <button type="submit" disabled={submitting || !items.length} className="btn-primary focus-ring mt-6 w-full">{submitting ? <><LoaderCircle className="animate-spin" size={19} />Submitting inquiry…</> : <>Submit order request <ArrowRight size={18} /></>}</button>
             <p className="mt-4 flex items-center justify-center gap-2 text-center text-xs text-slate-500"><LockKeyhole size={14} />Credentials and integrations run securely on the server.</p>
           </form>
 
-          <aside className="lg:sticky lg:top-6">
+          <aside className="-order-1 lg:order-none lg:sticky lg:top-6">
             <div className="overflow-hidden rounded-3xl bg-[#0c2442] text-white shadow-[0_18px_50px_rgba(12,36,66,.2)]">
               <div className="border-b border-white/10 p-6"><p className="text-xs font-bold uppercase tracking-[.15em] text-[#f59e0b]">Inquiry summary</p><h2 className="mt-2 text-2xl font-black">Materials requested</h2></div>
               {items.length ? <div className="divide-y divide-white/10 px-6">{items.map((item) => {
                 const product = productById(item.productId)!;
-                return <div key={item.productId} className="flex gap-4 py-5"><div className="relative h-16 w-16 shrink-0 overflow-hidden rounded-xl bg-white"><Image src={product.image} alt="" fill sizes="64px" className={product.imageFit === "contain" ? "object-contain p-1" : "object-cover"} /></div><div className="min-w-0"><strong className="block">{item.productName}</strong><p className="mt-1 text-sm text-slate-300">{item.variant}</p><p className="mt-1 text-sm font-bold text-[#f8bd52]">{item.quantity} {item.unit}</p></div></div>;
+                return <div key={item.productId} className="flex gap-4 py-5"><div className="relative h-16 w-16 shrink-0 overflow-hidden rounded-xl bg-white"><Image src={product.image} alt="" fill sizes="64px" className={product.imageFit === "contain" ? "object-contain p-1" : "object-cover"} /></div><div className="min-w-0"><strong className="block">{item.productName}</strong><p className="mt-1 text-sm text-slate-300">{item.variant}</p><p className="mt-1 text-sm font-bold text-[#f8bd52]">{item.quantity} {item.unit}</p>{item.unit === "Bags" ? <p className="mt-1 text-sm text-slate-300">{bagPriceLabel(product.bagPriceNpr)}</p> : null}</div></div>;
               })}</div> : <div className="p-8 text-sm leading-6 text-slate-300">No products were selected. <Link href="/#products" className="font-bold text-[#f59e0b]">Choose products first.</Link></div>}
-              <div className="bg-[#07182d] p-6"><div className="flex items-start gap-3"><ShieldCheck className="mt-1 shrink-0 text-[#f59e0b]" size={20} /><p className="text-sm leading-6 text-slate-300"><strong className="text-white">Price: Pending quotation</strong><br />Delivery fee and advance amount are confirmed by the sales team.</p></div></div>
+              <div className="bg-[#07182d] p-6"><div className="flex items-start gap-3"><ShieldCheck className="mt-1 shrink-0 text-[#f59e0b]" size={20} /><p className="text-sm leading-6 text-slate-300"><strong className="text-white">{subtotal !== null ? `Bag subtotal before VAT · ${formatNpr(subtotal)}` : items.length ? "Bulk quotation" : "Select your quantity to see pricing"}</strong><br />The office confirms VAT, delivery and any advance amount.</p></div></div>
             </div>
             <div className="mt-5 grid grid-cols-3 gap-2 text-center text-[11px] font-bold text-slate-500">{[[Check, "Validated form"], [LockKeyhole, "Server-side"], [Phone, "Human follow-up"]].map(([Icon, text]) => { const IconComponent = Icon as typeof Check; return <div key={text as string} className="rounded-xl border border-slate-200 bg-white p-3"><IconComponent className="mx-auto mb-2 text-[#dc7d04]" size={17} />{text as string}</div>; })}</div>
           </aside>
